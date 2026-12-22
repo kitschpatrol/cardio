@@ -30,6 +30,7 @@ const social = z.strictObject({
 	userIdentifier: text,
 	username: text,
 })
+const instantMessage = z.strictObject({ service: text, username: text })
 
 function entry<T extends z.ZodType>(value: T) {
 	return z.strictObject({
@@ -55,7 +56,7 @@ const properties = {
 	familyName: scalar,
 	givenName: scalar,
 	imageDataAvailable: z.boolean(),
-	instantMessageAddresses: entries(z.strictObject({ service: text, username: text })),
+	instantMessageAddresses: entries(instantMessage),
 	jobTitle: scalar,
 	middleName: scalar,
 	namePrefix: scalar,
@@ -101,6 +102,14 @@ export type Label =
 	'home' | 'iPhone' | 'main' | 'mobile' | 'none' | 'other' | 'work' | { custom: string }
 /** Target this value identifier within its own source card and field. */
 export type Labeled<T> = { identifier: string; label?: string; localizedLabel?: string; value: T }
+/** A Gregorian date as read. Another app can store any subset of its parts. */
+export type DateComponents = z.output<typeof date>
+/** The parts of a postal address. A missing part is an empty string. */
+export type PostalAddress = z.output<typeof postal>
+/** A social profile. A missing part is an empty string. */
+export type SocialProfile = z.output<typeof social>
+/** An instant message address. */
+export type InstantMessageAddress = z.output<typeof instantMessage>
 type NewValue<T> = { label?: Label; value: T }
 type Edit<T> = { identifier: string } & ({ label: Label; value?: T } | { label?: Label; value: T })
 type Changes<T> =

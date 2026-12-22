@@ -11,13 +11,17 @@ export type {
 	Contact,
 	Container,
 	CreateInput,
+	DateComponents,
 	DateInput,
 	Group,
 	Identity,
+	InstantMessageAddress,
 	Label,
 	Labeled,
 	Patch,
+	PostalAddress,
 	SavedContact,
+	SocialProfile,
 } from './model'
 
 /** Work with source cards instead of unified contacts. */
@@ -98,8 +102,11 @@ type Picture<O> =
 				? unknown
 				: { imageData?: Uint8Array | undefined }
 		: never
-/** Each member of a union of options is read on its own. */
-type Card<O> = O extends unknown ? Contact & Kind<Sourced<O>> & Picture<O> : never
+/**
+ * A card as `get` and `search` return it for the options `O`. Each member of a
+ * union of options is read on its own.
+ */
+export type Card<O> = O extends unknown ? Contact & Kind<Sourced<O>> & Picture<O> : never
 type Dry = z.output<typeof dry>
 type Changed = z.output<typeof changed>
 /** A dry run validates and reports that alone. */

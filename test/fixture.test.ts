@@ -3,7 +3,16 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterEach, beforeEach, expect, expectTypeOf, it, vi } from 'vitest'
-import type { CreateInput, SavedContact } from '../src'
+import type {
+	Card,
+	Contact,
+	CreateInput,
+	DateComponents,
+	InstantMessageAddress,
+	PostalAddress,
+	SavedContact,
+	SocialProfile,
+} from '../src'
 import { clear, createClient } from '../src'
 
 const binary = resolve('native/cardio-swift/.build/debug/FixtureCLI')
@@ -144,6 +153,7 @@ it('matches the Swift contract through shell and SDK', async () => {
 	expect(one).toMatchObject({ ...hildaur, containerIdentifier: 'local', kind: 'source' })
 	expect(JSON.parse(print('get', 'hildaur', '--json'))).toMatchObject(hildaur)
 	const pictured = await client.get('hildaur', { images: true })
+	expectTypeOf(pictured).toEqualTypeOf<Card<{ images: true }>>()
 	expectTypeOf(pictured.imageData).toEqualTypeOf<Uint8Array | undefined>()
 	expect(pictured).toHaveProperty('imageData', undefined)
 	await expect(client.get('absent')).rejects.toMatchObject({ code: 'missing' })
@@ -283,6 +293,16 @@ it('returns the Me card when one is set', async () => {
 	expect(print('me')).toContain('displayName  Hildaur Neilsen')
 })
 
+it('names the value types a card holds', () => {
+	expectTypeOf<Contact['birthday']>().toEqualTypeOf<DateComponents | undefined>()
+	expectTypeOf<Contact['dates']>().items.toHaveProperty('value').toEqualTypeOf<DateComponents>()
+	expectTypeOf<Contact['socialProfiles']>()
+		.items.toHaveProperty('value')
+		.toEqualTypeOf<SocialProfile>()
+	expectTypeOf<Contact['instantMessageAddresses']>()
+		.items.toHaveProperty('value')
+		.toEqualTypeOf<InstantMessageAddress>()
+})
 it('formats each postal address for its country', async () => {
 	const created = await client.create({
 		postalAddresses: [
@@ -297,6 +317,7 @@ it('formats each postal address for its country', async () => {
 		],
 	})
 	expectTypeOf(created.postalAddresses).items.toHaveProperty('formatted').toEqualTypeOf<string>()
+	expectTypeOf(created.postalAddresses).items.toHaveProperty('value').toEqualTypeOf<PostalAddress>()
 	expect(created.postalAddresses).toMatchObject([
 		{ formatted: 'Ring 1\n1090 Wien', value: { city: 'Wien', postalCode: '1090' } },
 	])

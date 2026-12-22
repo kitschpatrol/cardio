@@ -56,7 +56,7 @@ A group can only contain cards from its own container. Use `cardio.search({ grou
 
 `search`, `get`, and `me` return each card's standard fields. Missing top-level text fields and birthdays are `null` in JSON and `undefined` in TypeScript. A top-level text field is never an empty string. Empty collections are `[]`. Picture data requires [an explicit request](#pictures-and-vcards). Custom labels are supported, and unknown property names are rejected.
 
-The [TypeScript definitions](../src/model.ts) include `Contact`, `SavedContact`, `CreateInput`, and `Patch`. You can set the following properties when creating or updating a card.
+The [TypeScript definitions](../src/model.ts) include `Contact`, `SavedContact`, `CreateInput`, and `Patch`, plus `DateComponents`, `PostalAddress`, `SocialProfile`, and `InstantMessageAddress` for the values inside a card. `Card<O>` is what `get` and `search` return for the options `O`, such as `Card<{ images: true }>`. You can set the following properties when creating or updating a card.
 
 | Properties                                                                                            | Values                                                                                                                                |
 | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
