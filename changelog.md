@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschpatrol/chagent).
 
+## [0.3.0] - 2026-12-22
+
+### Added
+
+- Added `--timestamps` to `search`, `get`, and `me` to show read-only `creationDate` and `modificationDate` fields. Unified contacts report the earliest creation and latest modification across linked cards. Source cards report their own dates.
+- Added `{ timestamps: true }` to the TypeScript `search`, `get`, and `me` methods. `Card<O>` and the return type of `me` reflect the option. Dates are ISO 8601 strings in UTC or `null` in JSON and `Date` objects or `undefined` in TypeScript.
+
+### Changed
+
+- **Breaking:** **Breaking:** Custom implementations of the Swift `CardioCore.Store` protocol must now implement `timestamps(of:unified:)` and return `Timestamps` values keyed by card identifier.
+
+### Documentation
+
+- Updated the CLI help, native README, and API reference to cover timestamps, linked cards, missing dates, and the `unavailable` error when AddressBook cannot open.
+
+### Maintenance
+
+- Linked the native Swift package against Apple's deprecated AddressBook framework to read creation and modification dates that the Contacts framework doesn't expose.
+- Added Swift and TypeScript tests for optional timestamps, linked cards, missing and malformed dates, AddressBook failures, CLI output, and result types. Extended the live read and write checks to verify timestamps.
+
 ## [0.2.0] - 2026-12-22
 
 ### Added
@@ -68,3 +88,4 @@ Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschp
 
 [0.1.0]: https://github.com/kitschpatrol/cardio/releases/tag/v0.1.0
 [0.2.0]: https://github.com/kitschpatrol/cardio/compare/v0.1.0...v0.2.0
+[0.3.0]: https://github.com/kitschpatrol/cardio/compare/v0.2.0...v0.3.0
