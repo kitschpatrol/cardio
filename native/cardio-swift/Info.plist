@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>com.kitschpatrol.cardio</string>
+<key>CFBundleName</key><string>Cardio</string>
+<key>NSContactsUsageDescription</key><string
+		>Cardio reads and edits contacts and groups on this Mac when you run a command.</string>
+</dict></plist>

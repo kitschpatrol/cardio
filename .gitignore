@@ -1,0 +1,39 @@
+# Git Ignore
+# Also used by CSpell, Stylelint, and ESLint
+
+# @kitschpatrol/repo-config boilerplate
+!.env.example
+.agents/
+.astro/
+.claude/
+.DS_Store
+.env
+.env.*
+.eslint-config-inspector
+.pnpm-store/
+.svelte-kit/
+.vitest/
+.worktrees/
+{tmp,temp}/
+**/*.min.js
+/scratch/
+bower_components/
+build/
+coverage/
+dist/
+node_modules/
+skills-lock.json
+vendor/
+
+# Customizations
+/native/cardio-swift/.build
+/native/cardio-swift/.swiftpm
+/native/cardio-swift/Sources/CardioCLI/Version.swift
+
+# Packed tarballs and exported contacts
+*.tgz
+*.vcf
+
+# Signing material
+*.p12
+*.p8

@@ -1,0 +1,32 @@
+import { cspellConfig } from '@kitschpatrol/cspell-config'
+
+export default cspellConfig({
+	words: [
+		'addressbook',
+		'BDAY',
+		'CREAT',
+		'CTYPE',
+		'Échos',
+		'gven',
+		'Hildaur',
+		'isatty',
+		'multivalues',
+		'Neilsen',
+		'Numberi',
+		'otool',
+		'sectcreate',
+		'setlocale',
+		'Stüdio',
+		'TIOCGWINSZ',
+		'unarchived',
+		'Unarchiver',
+		'vcard',
+		'Vohr',
+		'wcwidth',
+		'webcal',
+		'winsize',
+		'WRONLY',
+		'Xlinker',
+		'yearless',
+	],
+})
