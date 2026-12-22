@@ -478,4 +478,4 @@ export function createClient(executable: string) {
 }
 
 /** Lazy client using the adjacent packaged executable. */
-export const contacts = createClient(binaryPath())
+export const cardio = createClient(binaryPath())

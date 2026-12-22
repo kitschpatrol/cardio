@@ -81,7 +81,7 @@ npm install --global @kitschpatrol/cardio
 
 ### Permissions
 
-Run `cardio auth` or call `await contacts.auth()` to request access to Contacts.
+Run `cardio auth` or call `await cardio.auth()` to request access to Contacts.
 
 macOS can grant access to the terminal or editor running Cardio. You can change that permission in **System Settings → Privacy & Security → Contacts**.
 
@@ -96,16 +96,16 @@ _If you're coming from [node-mac-contacts](https://github.com/codebytere/node-ma
 Find up to five contacts matching both words:
 
 ```ts
-import { contacts } from '@kitschpatrol/cardio'
+import { cardio } from '@kitschpatrol/cardio'
 
-const matches = await contacts.search('hildaur neilsen', { limit: 5 })
+const matches = await cardio.search('hildaur neilsen', { limit: 5 })
 
 for (const person of matches) {
   console.log(person.identifier, person.displayName)
 }
 ```
 
-To search by email, use `await contacts.search({ email: 'hildaur@example.org' })`. To list all visible contacts, use `await contacts.search()`.
+To search by email, use `await cardio.search({ email: 'hildaur@example.org' })`. To list all visible contacts, use `await cardio.search()`.
 
 ### CLI
 
@@ -123,27 +123,27 @@ cardio update "$ID" --set jobTitle=Director --dry-run
 
 ### Commands and TypeScript API
 
-Each command links to its arguments and flags. All `contacts` methods return promises. You can pass options as the last argument.
+Each command links to its arguments and flags. All `cardio` methods return promises. You can pass options as the last argument.
 
-| CLI                                                                                                         | TypeScript                              | Description                                              |
-| ----------------------------------------------------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------- |
-| [`cardio auth`](native/cardio-swift/readme.md#subcommand-cardio-auth)                                       | `contacts.auth()`                       | Request access and return the current status.            |
-| [`cardio search "$QUERY"`](native/cardio-swift/readme.md#subcommand-cardio-search)                          | `contacts.search(query)`                | Omit the query to list all visible contacts.             |
-| [`cardio get "$ID"`](native/cardio-swift/readme.md#subcommand-cardio-get)                                   | `contacts.get(id)`                      | Read one contact by identifier.                          |
-| [`cardio me`](native/cardio-swift/readme.md#subcommand-cardio-me)                                           | `contacts.me()`                         | Read your own card, if set.                              |
-| [`cardio create < contact.json`](native/cardio-swift/readme.md#subcommand-cardio-create)                    | `contacts.create(input)`                | Create a contact and return the saved source card.       |
-| [`cardio update "$ID" < patch.json`](native/cardio-swift/readme.md#subcommand-cardio-update)                | `contacts.update(id, patch)`            | Update selected fields and return the saved source card. |
-| [`cardio delete "$ID"`](native/cardio-swift/readme.md#subcommand-cardio-delete)                             | `contacts.delete(id)`                   | Delete one card without confirmation.                    |
-| [`cardio export "$ID" --output card.vcf`](native/cardio-swift/readme.md#subcommand-cardio-export)           | `contacts.export(ids)`                  | Export one or more vCards as a file or `Uint8Array`.     |
-| [`cardio containers`](native/cardio-swift/readme.md#subcommand-cardio-containers)                           | `contacts.containers()`                 | List the containers in your accounts.                    |
-| [`cardio groups`](native/cardio-swift/readme.md#subcommand-cardio-groups)                                   | `contacts.groups()`                     | List groups.                                             |
-| [`cardio groups create "$NAME"`](native/cardio-swift/readme.md#subcommand-cardio-groups-create)             | `contacts.groups.create(name)`          | Create a group.                                          |
-| [`cardio groups rename "$GROUP_ID" "$NAME"`](native/cardio-swift/readme.md#subcommand-cardio-groups-rename) | `contacts.groups.rename(groupId, name)` | Rename a group.                                          |
-| [`cardio groups add "$GROUP_ID" "$ID"`](native/cardio-swift/readme.md#subcommand-cardio-groups-add)         | `contacts.groups.add(groupId, id)`      | Add a contact to a group.                                |
-| [`cardio groups remove "$GROUP_ID" "$ID"`](native/cardio-swift/readme.md#subcommand-cardio-groups-remove)   | `contacts.groups.remove(groupId, id)`   | Remove a contact from a group.                           |
-| [`cardio groups delete "$GROUP_ID"`](native/cardio-swift/readme.md#subcommand-cardio-groups-delete)         | `contacts.groups.delete(groupId)`       | Delete a group and keep its contacts.                    |
+| CLI                                                                                                         | TypeScript                            | Description                                              |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------- |
+| [`cardio auth`](native/cardio-swift/readme.md#subcommand-cardio-auth)                                       | `cardio.auth()`                       | Request access and return the current status.            |
+| [`cardio search "$QUERY"`](native/cardio-swift/readme.md#subcommand-cardio-search)                          | `cardio.search(query)`                | Omit the query to list all visible contacts.             |
+| [`cardio get "$ID"`](native/cardio-swift/readme.md#subcommand-cardio-get)                                   | `cardio.get(id)`                      | Read one contact by identifier.                          |
+| [`cardio me`](native/cardio-swift/readme.md#subcommand-cardio-me)                                           | `cardio.me()`                         | Read your own card, if set.                              |
+| [`cardio create < contact.json`](native/cardio-swift/readme.md#subcommand-cardio-create)                    | `cardio.create(input)`                | Create a contact and return the saved source card.       |
+| [`cardio update "$ID" < patch.json`](native/cardio-swift/readme.md#subcommand-cardio-update)                | `cardio.update(id, patch)`            | Update selected fields and return the saved source card. |
+| [`cardio delete "$ID"`](native/cardio-swift/readme.md#subcommand-cardio-delete)                             | `cardio.delete(id)`                   | Delete one card without confirmation.                    |
+| [`cardio export "$ID" --output card.vcf`](native/cardio-swift/readme.md#subcommand-cardio-export)           | `cardio.export(ids)`                  | Export one or more vCards as a file or `Uint8Array`.     |
+| [`cardio containers`](native/cardio-swift/readme.md#subcommand-cardio-containers)                           | `cardio.containers()`                 | List the containers in your accounts.                    |
+| [`cardio groups`](native/cardio-swift/readme.md#subcommand-cardio-groups)                                   | `cardio.groups()`                     | List groups.                                             |
+| [`cardio groups create "$NAME"`](native/cardio-swift/readme.md#subcommand-cardio-groups-create)             | `cardio.groups.create(name)`          | Create a group.                                          |
+| [`cardio groups rename "$GROUP_ID" "$NAME"`](native/cardio-swift/readme.md#subcommand-cardio-groups-rename) | `cardio.groups.rename(groupId, name)` | Rename a group.                                          |
+| [`cardio groups add "$GROUP_ID" "$ID"`](native/cardio-swift/readme.md#subcommand-cardio-groups-add)         | `cardio.groups.add(groupId, id)`      | Add a contact to a group.                                |
+| [`cardio groups remove "$GROUP_ID" "$ID"`](native/cardio-swift/readme.md#subcommand-cardio-groups-remove)   | `cardio.groups.remove(groupId, id)`   | Remove a contact from a group.                           |
+| [`cardio groups delete "$GROUP_ID"`](native/cardio-swift/readme.md#subcommand-cardio-groups-delete)         | `cardio.groups.delete(groupId)`       | Delete a group and keep its contacts.                    |
 
-To list a group's members, use `cardio search --group "$GROUP_ID"` or `contacts.search({ group: groupId })`.
+To list a group's members, use `cardio search --group "$GROUP_ID"` or `cardio.search({ group: groupId })`.
 
 ### Editing contacts
 
@@ -152,9 +152,9 @@ To list a group's members, use `cardio search --group "$GROUP_ID"` or `contacts.
 Use `add` to append a work email address and keep the existing addresses. Replace `'ID'` with the contact's identifier to validate the edit.
 
 ```ts
-import { contacts } from '@kitschpatrol/cardio'
+import { cardio } from '@kitschpatrol/cardio'
 
-await contacts.update(
+await cardio.update(
   'ID',
   { emailAddresses: { add: [{ label: 'work', value: 'hildaur@example.org' }] } },
   { dryRun: true },
@@ -163,7 +163,7 @@ await contacts.update(
 
 The CLI accepts the same patch as JSON on standard input. For text fields you can also use `--set "$FIELD=$VALUE"`.
 
-If Contacts has linked several cards for one person, choose which card to edit with `cardio search --sources-of "$ID"` or `contacts.search({ sourcesOf: id })`. Pass that card's identifier with `--source` or `{ source: true }`.
+If Contacts has linked several cards for one person, choose which card to edit with `cardio search --sources-of "$ID"` or `cardio.search({ sourcesOf: id })`. Pass that card's identifier with `--source` or `{ source: true }`.
 
 See the [contact reference](docs/reference.md) for search filters, [supported fields](docs/reference.md#contact-properties), [clearing values](docs/reference.md#updating-a-card) with `clear`, and [handling errors](docs/reference.md#errors-and-exit-codes) with `CardioError`.
 

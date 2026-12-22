@@ -40,7 +40,7 @@ Set `CARDIO_CODESIGN_IDENTITY=-` for `pnpm lint` and `pnpm fix` if you're signin
 
 Both [live checks](../scripts/live.ts) use the built package and can prompt for access. Run `pnpm build` with your chosen signing identity first.
 
-`pnpm live:read` compares `contacts.auth()` with the result of running the CLI directly from the same Node.js process. With access, it queries contacts, groups, the Me card, and containers. It prints the authorization state and account types without printing contact details. Without access, it checks that both clients report the refusal.
+`pnpm live:read` compares `cardio.auth()` with the result of running the CLI directly from the same Node.js process. With access, it queries contacts, groups, the Me card, and containers. It prints the authorization state and account types without printing contact details. Without access, it checks that both clients report the refusal.
 
 **Only run `pnpm live:write "$CONTAINER_ID"` on a disposable local account.** Choose a container with `type` equal to `local` from `./dist/cardio-swift containers --json`. The script requires full access and refuses to run when `CI` is set. It creates a uniquely marked card and group, checks ownership and linking, relabels an email address, sets, replaces, and clears a picture, and tests group membership. It attempts cleanup by source and group ID and verifies each deletion.
 

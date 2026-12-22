@@ -4,17 +4,17 @@ See the [command and method list](../readme.md#commands-and-typescript-api) for 
 
 ## Permissions
 
-Only `cardio auth` and `contacts.auth()` request access. They return one of `undetermined`, `authorized`, `limited`, `restricted`, `denied`, or `unknown`. A successful `auth` call reports the status even if access was denied. Other operations, including dry runs, require `authorized` or `limited`. With limited access, Cardio can only see the contacts macOS makes available to the host application.
+Only `cardio auth` and `cardio.auth()` request access. They return one of `undetermined`, `authorized`, `limited`, `restricted`, `denied`, or `unknown`. A successful `auth` call reports the status even if access was denied. Other operations, including dry runs, require `authorized` or `limited`. With limited access, Cardio can only see the contacts macOS makes available to the host application.
 
 If you don't see a prompt, check **System Settings → Privacy & Security → Contacts**. Terminal, an editor, and a Node.js launcher can have different permissions. Other tools launched from the same host can share its access.
 
 ## Search filters
 
-`cardio search` and `contacts.search()` return all visible [unified contacts](#linked-contacts-and-groups) by default. Each filter narrows the results. For example, `cardio search portland --organization studio` is equivalent to `contacts.search('portland', { organization: 'studio' })`.
+`cardio search` and `cardio.search()` return all visible [unified contacts](#linked-contacts-and-groups) by default. Each filter narrows the results. For example, `cardio search portland --organization studio` is equivalent to `cardio.search('portland', { organization: 'studio' })`.
 
 | CLI                                  | TypeScript                         | Matches                                                         |
 | ------------------------------------ | ---------------------------------- | --------------------------------------------------------------- |
-| `cardio search hildaur north`        | `contacts.search('hildaur north')` | Every word somewhere on the card, e.g. Hildaur at Studio North. |
+| `cardio search hildaur north`        | `cardio.search('hildaur north')`   | Every word somewhere on the card, e.g. Hildaur at Studio North. |
 | `--name nei`                         | `{ name: 'nei' }`                  | The beginning of a word in a name, e.g. Neilsen.                |
 | `--email hildaur@example.org`        | `{ email: 'hildaur@example.org' }` | A complete email address, ignoring case.                        |
 | `--phone 2025550101`                 | `{ phone: '2025550101' }`          | A complete phone number, ignoring formatting.                   |
@@ -46,11 +46,11 @@ cardio get "$SOURCE_ID" --source --json
 cardio update "$SOURCE_ID" --source --set organizationName='Studio North' --dry-run
 ```
 
-In TypeScript, use `contacts.search({ sourcesOf: contactId })` and `contacts.get(sourceId, { source: true })`. You can narrow the search with `container`. Use `source: true` for edits to that card even if the unified contact has the same identifier.
+In TypeScript, use `cardio.search({ sourcesOf: contactId })` and `cardio.get(sourceId, { source: true })`. You can narrow the search with `container`. Use `source: true` for edits to that card even if the unified contact has the same identifier.
 
-New contacts and groups use the default container unless you specify `--container "$CONTAINER_ID"` or `{ container: containerId }`. Check `isDefault` in `contacts.containers()` to see which account that is. Changes to synced accounts can propagate to other devices.
+New contacts and groups use the default container unless you specify `--container "$CONTAINER_ID"` or `{ container: containerId }`. Check `isDefault` in `cardio.containers()` to see which account that is. Changes to synced accounts can propagate to other devices.
 
-A group can only contain cards from its own container. Use `contacts.search({ group: groupId })` to list its members. Adding an existing member or removing an absent one returns `{ changed: false }`. Deleting a group leaves its members' cards intact.
+A group can only contain cards from its own container. Use `cardio.search({ group: groupId })` to list its members. Adding an existing member or removing an absent one returns `{ changed: false }`. Deleting a group leaves its members' cards intact.
 
 ## Contact properties
 
@@ -91,7 +91,7 @@ cardio create --container "$CONTAINER_ID" --dry-run << 'JSON'
 JSON
 ```
 
-Pass the same object to `contacts.create(input, { container: containerId, dryRun: true })`. Every contact and group write supports `--dry-run` or `{ dryRun: true }`. A successful dry run returns `{ dryRun: true }` in JSON or TypeScript. It validates the request without saving, so the account can still refuse the actual change. A successful create or update returns the saved source card.
+Pass the same object to `cardio.create(input, { container: containerId, dryRun: true })`. Every contact and group write supports `--dry-run` or `{ dryRun: true }`. A successful dry run returns `{ dryRun: true }` in JSON or TypeScript. It validates the request without saving, so the account can still refuse the actual change. A successful create or update returns the saved source card.
 
 ## Updating a card
 
@@ -115,16 +115,16 @@ The built-in labels you can write are `home`, `work`, `other`, `mobile`, `main`,
 This example checks that a single source card and email address match before changing the label and clearing the birthday. The dry run leaves the card untouched.
 
 ```ts
-import { clear, contacts } from '@kitschpatrol/cardio'
+import { cardio, clear } from '@kitschpatrol/cardio'
 
 const email = 'hildaur@example.org'
-const cards = await contacts.search({ email, source: true })
+const cards = await cardio.search({ email, source: true })
 const [card] = cards
 if (card && cards.length === 1) {
   const matches = card.emailAddresses.filter(({ value }) => value.toLowerCase() === email)
   const [entry] = matches
   if (entry && matches.length === 1) {
-    await contacts.update(
+    await cardio.update(
       card.identifier,
       {
         birthday: clear,
@@ -159,7 +159,7 @@ Pass `--images --json` or `{ images: true }` to `search`, `get`, or `me` to incl
 cardio export "$FIRST_ID" "$SECOND_ID" --output selected.vcf
 ```
 
-`contacts.export([id])` returns vCard bytes as a `Uint8Array`. Supply at least one identifier. Export preserves the input order and fails if any identifier is missing. Use `--source` or `{ source: true }` to export individual source cards. The CLI writes to standard output by default or with `--output -`. It refuses to print vCard data to a terminal. `--output FILE` requires a new file, while shell redirection can overwrite an existing file.
+`cardio.export([id])` returns vCard bytes as a `Uint8Array`. Supply at least one identifier. Export preserves the input order and fails if any identifier is missing. Use `--source` or `{ source: true }` to export individual source cards. The CLI writes to standard output by default or with `--output -`. It refuses to print vCard data to a terminal. `--output FILE` requires a new file, while shell redirection can overwrite an existing file.
 
 **vCard export can lose data.** Apple chooses the version and properties. In [local tests](contacts.md#local-observations), macOS 15.6.1 produced vCard 3.0 from both 3.0 and 4.0 input and dropped photos and a custom property. Keep the original files for archival use. Cardio doesn't import vCards.
 

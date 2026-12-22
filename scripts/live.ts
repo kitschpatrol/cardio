@@ -1,5 +1,5 @@
 // Deliberately outside test discovery. Exercise the built package by name.
-import { CardioError, clear, contacts } from '@kitschpatrol/cardio'
+import { cardio, CardioError, clear } from '@kitschpatrol/cardio'
 import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -19,7 +19,7 @@ function ensure(condition: boolean): asserts condition {
 }
 
 async function read() {
-	const state = await contacts.auth()
+	const state = await cardio.auth()
 	const cli = spawnSync(binary, ['auth', '--json'], { encoding: 'utf8' })
 	ensure(cli.status === 0 && cli.stdout.trim() === JSON.stringify(state))
 	console.log(`Shell and Node report ${state}.`)
@@ -27,7 +27,7 @@ async function read() {
 	if (state !== 'authorized' && state !== 'limited') {
 		ensure(result.status === 3 && result.stdout === '')
 		try {
-			await contacts.search({ limit: 1 })
+			await cardio.search({ limit: 1 })
 		} catch (error) {
 			ensure(error instanceof CardioError && error.code === 'access')
 			console.log('Access refused cleanly. Skipping store checks.')
@@ -38,10 +38,10 @@ async function read() {
 	}
 
 	ensure(result.status === 0)
-	await contacts.search({ limit: 1 })
-	await contacts.groups()
-	await contacts.me()
-	const accounts = await contacts.containers()
+	await cardio.search({ limit: 1 })
+	await cardio.groups()
+	await cardio.me()
+	const accounts = await cardio.containers()
 	console.log(
 		'Available account types',
 		accounts.map((account) => account.type),
@@ -49,13 +49,13 @@ async function read() {
 }
 
 async function local(id: string) {
-	const accounts = await contacts.containers()
+	const accounts = await cardio.containers()
 	ensure(accounts.some((account) => account.identifier === id && account.type === 'local'))
 }
 
 async function write(destination: string) {
 	ensure(
-		process.env.CI === undefined && destination !== '' && (await contacts.auth()) === 'authorized',
+		process.env.CI === undefined && destination !== '' && (await cardio.auth()) === 'authorized',
 	)
 	await local(destination)
 	const marker = `Cardio-${randomUUID()}`
@@ -71,10 +71,10 @@ async function write(destination: string) {
 	console.log('Run marker and local container', marker, destination)
 	async function ownedCard(id: string) {
 		await local(destination)
-		const card = await contacts.get(id, source)
-		const unified = await contacts.get(id)
-		const me = await contacts.me()
-		const sources = await contacts.search({ sourcesOf: unified.identifier })
+		const card = await cardio.get(id, source)
+		const unified = await cardio.get(id)
+		const me = await cardio.me()
+		const sources = await cardio.search({ sourcesOf: unified.identifier })
 		ensure(
 			card.kind === 'source' &&
 				card.containerIdentifier === destination &&
@@ -89,15 +89,15 @@ async function write(destination: string) {
 
 	async function ownedGroup(id: string) {
 		await local(destination)
-		const groups = await contacts.groups()
+		const groups = await cardio.groups()
 		const group = groups.find((entry) => entry.identifier === id)
 		ensure(group?.name === marker && group.containerIdentifier === destination)
-		const members = await contacts.search({ group: id })
+		const members = await cardio.search({ group: id })
 		ensure(members.every((member) => member.identifier === cardId))
 	}
 
 	try {
-		const created = await contacts.create(
+		const created = await cardio.create(
 			{
 				birthday: { day: 29, month: 2 },
 				emailAddresses: [{ label: { custom: 'Project desk' }, value: `${marker}@example.invalid` }],
@@ -115,7 +115,7 @@ async function write(destination: string) {
 				first.birthday?.day === 29,
 		)
 		interruption.signal.throwIfAborted()
-		await contacts.update(
+		await cardio.update(
 			cardId,
 			{
 				emailAddresses: {
@@ -131,20 +131,20 @@ async function write(destination: string) {
 		for (const picture of pictures) {
 			await ownedCard(cardId)
 			interruption.signal.throwIfAborted()
-			await contacts.update(cardId, { imageData: picture }, source)
-			const { imageData: saved } = await contacts.get(cardId, { images: true, source: true })
+			await cardio.update(cardId, { imageData: picture }, source)
+			const { imageData: saved } = await cardio.get(cardId, { images: true, source: true })
 			ensure(saved !== undefined)
 			console.log('Picture stored with identical bytes', Buffer.compare(saved, picture) === 0)
 		}
 
 		await ownedCard(cardId)
 		interruption.signal.throwIfAborted()
-		await contacts.update(cardId, { imageData: clear }, source)
-		const bare = await contacts.get(cardId, { images: true, source: true })
+		await cardio.update(cardId, { imageData: clear }, source)
+		const bare = await cardio.get(cardId, { images: true, source: true })
 		ensure(bare.imageData === undefined)
 		await local(destination)
 		interruption.signal.throwIfAborted()
-		const group = await contacts.groups.create(marker, { container: destination })
+		const group = await cardio.groups.create(marker, { container: destination })
 		groupId = group.identifier
 		console.log('Group ID', groupId)
 		for (const add of [true, false]) {
@@ -152,8 +152,8 @@ async function write(destination: string) {
 			await ownedGroup(groupId)
 			interruption.signal.throwIfAborted()
 			const change = add
-				? await contacts.groups.add(groupId, cardId, source)
-				: await contacts.groups.remove(groupId, cardId, source)
+				? await cardio.groups.add(groupId, cardId, source)
+				: await cardio.groups.remove(groupId, cardId, source)
 			ensure(change.changed)
 		}
 	} catch (error) {
@@ -180,12 +180,12 @@ async function write(destination: string) {
 			try {
 				if (groupId !== undefined) {
 					await ownedGroup(groupId)
-					await contacts.groups.delete(groupId)
+					await cardio.groups.delete(groupId)
 				}
 			} finally {
 				if (cardId !== undefined) {
 					await ownedCard(cardId)
-					await contacts.delete(cardId, { source: true })
+					await cardio.delete(cardId, { source: true })
 				}
 			}
 

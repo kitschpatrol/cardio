@@ -1,27 +1,27 @@
 # Migrating from node-mac-contacts
 
-[Cardio](../readme.md) uses named ESM imports. Import `{ contacts }` from `@kitschpatrol/cardio` and await each operation. Failed writes reject with a [`CardioError`](reference.md#errors-and-exit-codes).
+[Cardio](../readme.md) uses named ESM imports. Import `{ cardio }` from `@kitschpatrol/cardio` and await each operation. Failed writes reject with a [`CardioError`](reference.md#errors-and-exit-codes).
 
-| `node-mac-contacts`                                          | Cardio                                                                                                                                 |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `getAuthStatus()`, `requestAccess()`                         | `await contacts.auth()` can prompt for access. Cardio has no separate status-only method. See [permissions](reference.md#permissions). |
-| `getAllContacts(extras)`                                     | `await contacts.search()` returns all visible contacts with their standard fields.                                                     |
-| `getContactsByName(name, extras)`                            | `await contacts.search({ name })` returns an array of matches.                                                                         |
-| `addNewContact(data)`                                        | `await contacts.create(input)` returns the saved source card.                                                                          |
-| `updateContact(data)`                                        | `await contacts.update(id, patch)` returns the saved source card. See [patches](reference.md#updating-a-card).                         |
-| `deleteContact({ name })` or `deleteContact({ identifier })` | Inspect the matches first. `await contacts.delete(id)` deletes immediately and returns `{ changed: true }`.                            |
-| `listener.setup/remove/isListening`, `contact-changed`       | Cardio has no change listener. Search again when you need fresh data.                                                                  |
+| `node-mac-contacts`                                          | Cardio                                                                                                                               |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `getAuthStatus()`, `requestAccess()`                         | `await cardio.auth()` can prompt for access. Cardio has no separate status-only method. See [permissions](reference.md#permissions). |
+| `getAllContacts(extras)`                                     | `await cardio.search()` returns all visible contacts with their standard fields.                                                     |
+| `getContactsByName(name, extras)`                            | `await cardio.search({ name })` returns an array of matches.                                                                         |
+| `addNewContact(data)`                                        | `await cardio.create(input)` returns the saved source card.                                                                          |
+| `updateContact(data)`                                        | `await cardio.update(id, patch)` returns the saved source card. See [patches](reference.md#updating-a-card).                         |
+| `deleteContact({ name })` or `deleteContact({ identifier })` | Inspect the matches first. `await cardio.delete(id)` deletes immediately and returns `{ changed: true }`.                            |
+| `listener.setup/remove/isListening`, `contact-changed`       | Cardio has no change listener. Search again when you need fresh data.                                                                |
 
 ## Reading contacts
 
-Pass the name as a filter to keep the native name lookup. A plain string such as `contacts.search('Neilsen')` searches [across fields](reference.md#search-filters). You can read `middleName` and `jobTitle` without requesting extras.
+Pass the name as a filter to keep the native name lookup. A plain string such as `cardio.search('Neilsen')` searches [across fields](reference.md#search-filters). You can read `middleName` and `jobTitle` without requesting extras.
 
 If an existing consumer expects arrays of strings, map the fields it uses. This example drops labels and value identifiers and formats postal addresses for display.
 
 ```ts
-import { contacts } from '@kitschpatrol/cardio'
+import { cardio } from '@kitschpatrol/cardio'
 
-const matches = await contacts.search({ name: 'Neilsen' })
+const matches = await cardio.search({ name: 'Neilsen' })
 const legacy = matches.map((person) => ({
   emailAddresses: person.emailAddresses.map((entry) => entry.value),
   firstName: person.givenName ?? '',
@@ -44,7 +44,7 @@ Use `givenName` and `familyName` in place of `firstName` and `lastName`. Wrap ea
 
 ```ts
 import type { CreateInput } from '@kitschpatrol/cardio'
-import { contacts } from '@kitschpatrol/cardio'
+import { cardio } from '@kitschpatrol/cardio'
 
 const input: CreateInput = {
   birthday: { day: 29, month: 2, year: 2000 },
@@ -54,7 +54,7 @@ const input: CreateInput = {
   postalAddresses: [{ value: { city: 'Portland', state: 'ME', street: '2 Main' } }],
 }
 
-await contacts.create(input, { dryRun: true })
+await cardio.create(input, { dryRun: true })
 ```
 
 - Split a `YYYY-MM-DD` birthday into numeric components. Omit the year if you don't know it.
