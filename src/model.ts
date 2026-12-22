@@ -3,7 +3,11 @@ import { CardioError } from './bridge'
 
 const text = z.string()
 const identifier = text.min(1)
-const scalar = text.nullable().transform((value) => value ?? undefined)
+// The binary reports an empty text field as null, so callers never see an empty string.
+const scalar = text
+	.min(1)
+	.nullable()
+	.transform((value) => value ?? undefined)
 // Another application can store any subset of components, so every part is optional on read.
 const date = z.strictObject({
 	day: z.int().optional(),

@@ -32,6 +32,7 @@ if(process.argv.includes('create')){
 }else if(term==='protocol'){process.stdout.write('{"version":2,"value":[]}')}
 else if(term==='truncated'){process.stdout.write('{"version":1')}
 else if(term==='missing'){response([{...card,organizationName:undefined}])}
+else if(term==='empty'){response([{...card,givenName:''}])}
 else if(term==='invalid'){response([{...card,identifier:1}])}
 else if(term==='slow'){setInterval(()=>{},1000)}
 else if(term==='large'){console.error('noise');response(Array(16000).fill(card))}
@@ -50,7 +51,7 @@ else if(process.argv.includes('--id=-')){
 afterAll(async () => {
 	await rm(directory, { force: true, recursive: true })
 })
-it.each(['truncated', 'invalid', 'missing', 'protocol'])(
+it.each(['truncated', 'invalid', 'missing', 'empty', 'protocol'])(
 	'rejects %s machine data',
 	async (term) => {
 		await expect(client.search(term)).rejects.toMatchObject({ code: 'protocol' })
@@ -70,6 +71,8 @@ it('uses status and framed errors even after valid stdout', async () => {
 it('names where machine data broke the contract', async () => {
 	await expect(client.search('invalid')).rejects.toThrow('Mismatch at: 0.identifier.')
 	await expect(client.search('missing')).rejects.toThrow('Mismatch at: 0.organizationName.')
+	// A missing text field is undefined, never an empty string.
+	await expect(client.search('empty')).rejects.toThrow('Mismatch at: 0.givenName.')
 })
 it('keeps search text and identifier lists out of the argument list', async () => {
 	const [echo] = await client.search('argv')
