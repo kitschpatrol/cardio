@@ -3,6 +3,7 @@ import { cspellConfig } from '@kitschpatrol/cspell-config'
 export default cspellConfig({
 	words: [
 		'addressbook',
+		'asar',
 		'BDAY',
 		'CREAT',
 		'CTYPE',
@@ -17,6 +18,7 @@ export default cspellConfig({
 		'sectcreate',
 		'setlocale',
 		'Stüdio',
+		'tccutil',
 		'TIOCGWINSZ',
 		'unarchived',
 		'Unarchiver',

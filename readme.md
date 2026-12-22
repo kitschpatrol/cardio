@@ -85,13 +85,15 @@ Run `cardio auth` or call `await cardio.auth()` to request access to Contacts.
 
 macOS can grant access to the terminal or editor running Cardio. You can change that permission in **System Settings → Privacy & Security → Contacts**.
 
-Note that for privacy reasons, the macOS contact APIs do _not_ expose read access to the open "Notes" field shown at the bottom of each card in Contacts.app.
+Note that for privacy reasons, Cardio can't read or write the "Notes" field shown at the bottom of each card in Contacts.app. Apple only allows approved apps to access it, even outside the App Store. See [contact notes access](docs/notes-access.md) for details.
 
 ## Usage
 
 ### Library
 
 _If you're coming from [node-mac-contacts](https://github.com/codebytere/node-mac-contacts), see the [migration guide](docs/migration.md)._
+
+_Electron apps need a few extra packaging and permission steps. See [Using Cardio in an Electron app](docs/electron.md)._
 
 Find up to five contacts matching both words:
 

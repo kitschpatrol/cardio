@@ -6,7 +6,7 @@ See the [command and method list](../readme.md#commands-and-typescript-api) for 
 
 Only `cardio auth` and `cardio.auth()` request access. They return one of `undetermined`, `authorized`, `limited`, `restricted`, `denied`, or `unknown`. A successful `auth` call reports the status even if access was denied. Other operations, including dry runs, require `authorized` or `limited`. With limited access, Cardio can only see the contacts macOS makes available to the host application.
 
-If you don't see a prompt, check **System Settings → Privacy & Security → Contacts**. Terminal, an editor, and a Node.js launcher can have different permissions. Other tools launched from the same host can share its access.
+If you don't see a prompt, check **System Settings → Privacy & Security → Contacts**. Terminal, an editor, and a Node.js launcher can have different permissions. Other tools launched from the same host can share its access. A packaged app such as an [Electron app](electron.md#3-describe-why-your-app-needs-contacts) needs its own usage description.
 
 ## Search filters
 
@@ -74,7 +74,7 @@ The [TypeScript definitions](../src/model.ts) include `Contact`, `SavedContact`,
 
 Use nonempty strings for text fields. Dates require a valid month and day and accept years from 1 to 9999. Cardio accepts February 29 without a year. Dates stored by other apps may lack any component. Postal addresses and social profiles need at least one nonempty component. Instant message addresses require both `service` and `username`.
 
-`displayName`, `imageDataAvailable`, `nonGregorianBirthday`, `kind`, and identifiers are read-only. A non-Gregorian birthday can include the calendar, era, and leap month. The bundled binary omits `note` on reads and rejects writes to it with `unavailable`.
+`displayName`, `imageDataAvailable`, `nonGregorianBirthday`, `kind`, and identifiers are read-only. A non-Gregorian birthday can include the calendar, era, and leap month. The bundled binary omits `note` on reads and rejects writes to it with `unavailable`. See [contact notes access](notes-access.md).
 
 Each postal address you read also has a read-only `formatted` string next to its `value`. Apple lays it out as a mailing address for the address's `isoCountryCode`, or for the system region if the address has none, with `\n` between lines. Leave `formatted` out of writes.
 
@@ -220,7 +220,7 @@ Verification covers local identity, destination, and the requested properties or
 
 ## Bundling and the native protocol
 
-By default, the library looks for `cardio-swift` next to the installed JavaScript file. If a bundler moves the library, ship `dist/cardio-swift` with your application and call `createClient('/absolute/path/to/cardio-swift')`.
+By default, the library looks for `cardio-swift` next to the installed JavaScript file. If a bundler moves the library, ship `dist/cardio-swift` with your application and call `createClient('/absolute/path/to/cardio-swift')`. For the packaging, signing, and permission steps in an Electron app, see [Using Cardio in an Electron app](electron.md).
 
 The [Node.js bridge](../src/bridge.ts) starts the binary directly for each operation. It sends contact data, search text, group names, and identifier lists on standard input. The library requires each search value, group name, and list entry to fit on one line. It buffers results in memory, so use `limit` and omit `images` for large searches.
 

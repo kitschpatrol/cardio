@@ -2,6 +2,8 @@
 
 [Cardio](../readme.md) uses named ESM imports. Import `{ cardio }` from `@kitschpatrol/cardio` and await each operation. Failed writes reject with a [`CardioError`](reference.md#errors-and-exit-codes).
 
+In an Electron app, Cardio runs a separate executable instead of loading a native module. Follow [Using Cardio in an Electron app](electron.md) to ship it and to set up your app's Contacts permission.
+
 | `node-mac-contacts`                                          | Cardio                                                                                                                               |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `getAuthStatus()`, `requestAccess()`                         | `await cardio.auth()` can prompt for access. Cardio has no separate status-only method. See [permissions](reference.md#permissions). |
@@ -67,7 +69,7 @@ await cardio.create(input, { dryRun: true })
 - Use the original postal address components when possible. A formatted address can be ambiguous.
 - Read `nickname`, `organizationName`, `departmentName`, `jobTitle`, and `middleName` directly. URLs, social profiles, and instant messages are [labeled values](reference.md#labeled-values).
 - Set a picture with `imageData`. A Node.js `Buffer` works as a `Uint8Array`.
-- Contact notes require a separate entitlement from Apple and are unavailable in the bundled binary.
+- Contact notes require a separate entitlement from Apple and are unavailable in the bundled binary, even in apps distributed outside the App Store. See [contact notes access](notes-access.md).
 
 ## Updating and deleting contacts
 
