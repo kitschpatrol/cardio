@@ -13,7 +13,7 @@ let package = Package(
     .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2")
   ],
   targets: [
-    .target(name: "ContactsInterop"),
+    .target(name: "ContactsInterop", linkerSettings: [.linkedFramework("AddressBook")]),
     .target(name: "CardioCore", dependencies: ["ContactsInterop"]),
     .target(
       name: "CardioCLI",

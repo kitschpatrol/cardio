@@ -39,6 +39,8 @@ async function read() {
 
 	ensure(result.status === 0)
 	await cardio.search({ limit: 1 })
+	const [dated] = await cardio.search({ limit: 1, timestamps: true })
+	ensure(dated === undefined || dated.modificationDate instanceof Date)
 	await cardio.groups()
 	await cardio.me()
 	const accounts = await cardio.containers()
@@ -127,6 +129,15 @@ async function write(destination: string) {
 		const edited = await ownedCard(cardId)
 		interruption.signal.throwIfAborted()
 		ensure(edited.emailAddresses[0]?.label === 'Studio desk')
+		const { creationDate, modificationDate } = await cardio.get(cardId, {
+			source: true,
+			timestamps: true,
+		})
+		ensure(
+			creationDate !== undefined &&
+				modificationDate !== undefined &&
+				modificationDate.getTime() >= creationDate.getTime(),
+		)
 		// Set, replace and clear a picture. Whether an account keeps the exact bytes is worth knowing.
 		for (const picture of pictures) {
 			await ownedCard(cardId)

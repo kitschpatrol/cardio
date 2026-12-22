@@ -110,6 +110,14 @@ public struct Card {
       || contact.isUnifiedWithContact(withIdentifier: identifier)
   }
 }
+/// When a card was created and last changed. Either may be unknown.
+public struct Timestamps {
+  public let creation, modification: Date?
+  public init(creation: Date?, modification: Date?) {
+    self.creation = creation
+    self.modification = modification
+  }
+}
 public enum Filter {
   case all
   case ids([String])
@@ -138,6 +146,9 @@ public protocol Store: AnyObject {
   func accounts() throws -> [Account]
   func groups() throws -> [Group]
   func fetch(_ filter: Filter, source: Bool, keys: [CNKeyDescriptor]) throws -> [Card]
+  /// Creation and modification dates by identifier. A unified contact spans its
+  /// linked cards. An identifier the store does not know is absent.
+  func timestamps(of ids: [String], unified: Bool) throws -> [String: Timestamps]
   /// The container holding one source card, or nil if the store cannot say.
   func container(of id: String) throws -> String?
   /// Failures thrown before dispatch are a `Failure`. Anything else is a thrown save.

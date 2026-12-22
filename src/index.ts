@@ -28,7 +28,9 @@ export type {
 type Level = { source?: boolean }
 /** Include each card's picture as `imageData`. */
 type Pictured = { images?: boolean }
-type Mine = Controls & Pictured
+/** Include when each card was created and last changed. */
+type Stamped = { timestamps?: boolean }
+type Mine = Controls & Pictured & Stamped
 type Reading = Level & Mine
 type Writing = Controls & { dryRun?: boolean }
 type Destination = Writing & { container?: string }
@@ -43,7 +45,8 @@ type Exporting = Controls & Level
  */
 type Searching = Controls &
 	Level &
-	Pictured & {
+	Pictured &
+	Stamped & {
 		container?: string
 		email?: string
 		group?: string
@@ -103,10 +106,24 @@ type Picture<O> =
 				: { imageData?: Uint8Array | undefined }
 		: never
 /**
+ * Creation and modification dates are present only when asked for, and
+ * undefined where AddressBook has none.
+ */
+type Stamps<O> =
+	Given<O, 'timestamps'> extends infer S
+		? S extends 'yes'
+			? { creationDate: Date | undefined; modificationDate: Date | undefined }
+			: S extends 'no'
+				? unknown
+				: { creationDate?: Date | undefined; modificationDate?: Date | undefined }
+		: never
+/**
  * A card as `get` and `search` return it for the options `O`. Each member of a
  * union of options is read on its own.
  */
-export type Card<O> = O extends unknown ? Contact & Kind<Sourced<O>> & Picture<O> : never
+export type Card<O> = O extends unknown
+	? Contact & Kind<Sourced<O>> & Picture<O> & Stamps<O>
+	: never
 type Dry = z.output<typeof dry>
 type Changed = z.output<typeof changed>
 /** A dry run validates and reports that alone. */
@@ -131,8 +148,13 @@ const taken = {
 	controls,
 	create: { ...writing, container: true } satisfies Record<keyof Destination, true>,
 	export: { ...controls, source: true } satisfies Record<keyof Exporting, true>,
-	me: { ...controls, images: true } satisfies Record<keyof Mine, true>,
-	reading: { ...controls, images: true, source: true } satisfies Record<keyof Reading, true>,
+	me: { ...controls, images: true, timestamps: true } satisfies Record<keyof Mine, true>,
+	reading: {
+		...controls,
+		images: true,
+		source: true,
+		timestamps: true,
+	} satisfies Record<keyof Reading, true>,
 	search: {
 		...controls,
 		container: true,
@@ -146,11 +168,12 @@ const taken = {
 		phone: true,
 		source: true,
 		sourcesOf: true,
+		timestamps: true,
 	} satisfies Record<keyof Searching, true>,
 	targeted: { ...writing, source: true } satisfies Record<keyof Targeted, true>,
 	writing,
 }
-const switches = new Set(['dryRun', 'images', 'source'])
+const switches = new Set(['dryRun', 'images', 'source', 'timestamps'])
 
 /**
  * Refuse an option the call does not take, and a switch that is not a boolean.
@@ -181,6 +204,10 @@ function scope(options: Level) {
 
 function pictures(options: Pictured) {
 	return options.images === true ? ['--images'] : []
+}
+
+function stamps(options: Stamped) {
+	return options.timestamps === true ? ['--timestamps'] : []
 }
 
 function sourced(options: Searching) {
@@ -225,7 +252,7 @@ function pipedList(ids: unknown) {
  * identifiers.
  */
 function searchRequest(query: string | undefined, options: Searching) {
-	const args = [...pictures(options), ...scope(options)]
+	const args = [...pictures(options), ...stamps(options), ...scope(options)]
 	const lines = query === undefined ? [] : [piped(query, 'the query')]
 	for (const key of filters) {
 		if (options[key] === undefined) {
@@ -337,7 +364,7 @@ export function createClient(executable: string) {
 		const chosen = (typeof first === 'object' ? first : second) ?? {}
 		only(chosen, taken.search)
 		const request = searchRequest(query, chosen)
-		const schema = card(sourced(chosen), chosen.images === true)
+		const schema = card(sourced(chosen), chosen.images === true, chosen.timestamps === true)
 		const data = await run(executable, ['search', ...request.args], {
 			...chosen,
 			text: request.text,
@@ -462,10 +489,18 @@ export function createClient(executable: string) {
 		async get<const O extends Only<Reading, O> = None>(id: string, options?: O): Promise<Card<O>> {
 			const chosen: Reading = options ?? {}
 			only(chosen, taken.reading)
-			const schema = card(chosen.source === true, chosen.images === true)
+			const schema = card(
+				chosen.source === true,
+				chosen.images === true,
+				chosen.timestamps === true,
+			)
 			return decode(
 				schema,
-				await run(executable, ['get', ...pictures(chosen), ...scope(chosen), '--', id], chosen),
+				await run(
+					executable,
+					['get', ...pictures(chosen), ...stamps(chosen), ...scope(chosen), '--', id],
+					chosen,
+				),
 			) as Card<O>
 		},
 		/** List groups across containers. Its methods change them. */
@@ -473,14 +508,14 @@ export function createClient(executable: string) {
 		/** Read the unified Me card. Returns undefined if none is set. */
 		async me<const O extends Only<Mine, O> = None>(
 			options?: O,
-		): Promise<(Contact & Kind<false> & Picture<O>) | undefined> {
+		): Promise<(Contact & Kind<false> & Picture<O> & Stamps<O>) | undefined> {
 			const chosen: Mine = options ?? {}
 			only(chosen, taken.me)
-			const schema = card(false, chosen.images === true)
-			const data = await run(executable, ['me', ...pictures(chosen)], chosen)
+			const schema = card(false, chosen.images === true, chosen.timestamps === true)
+			const data = await run(executable, ['me', ...pictures(chosen), ...stamps(chosen)], chosen)
 			return data === null
 				? undefined
-				: (decode(schema, data) as Contact & Kind<false> & Picture<O>)
+				: (decode(schema, data) as Contact & Kind<false> & Picture<O> & Stamps<O>)
 		},
 		/**
 		 * Find contacts and return each one whole, sorted by identifier. The text

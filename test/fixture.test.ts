@@ -156,6 +156,20 @@ it('matches the Swift contract through shell and SDK', async () => {
 	expectTypeOf(pictured).toEqualTypeOf<Card<{ images: true }>>()
 	expectTypeOf(pictured.imageData).toEqualTypeOf<Uint8Array | undefined>()
 	expect(pictured).toHaveProperty('imageData', undefined)
+	expect(pictured).not.toHaveProperty('creationDate')
+	// Dates come from AddressBook, only when asked for.
+	const stamped = await client.get('hildaur', { timestamps: true })
+	expectTypeOf(stamped.creationDate).toEqualTypeOf<Date | undefined>()
+	expect(stamped.creationDate).toEqual(new Date('2009-10-15T23:12:48Z'))
+	expect(stamped.modificationDate).toEqual(new Date('2024-08-29T13:53:51Z'))
+	const [listed] = await client.search({ timestamps: true })
+	expect(listed?.modificationDate).toEqual(stamped.modificationDate)
+	expect(JSON.parse(print('get', 'hildaur', '--timestamps', '--json'))).toMatchObject({
+		creationDate: '2009-10-15T23:12:48Z',
+	})
+	expect(print('get', 'hildaur', '--timestamps')).toContain(
+		'modificationDate  2024-08-29T13:53:51Z',
+	)
 	await expect(client.get('absent')).rejects.toMatchObject({ code: 'missing' })
 	await expect(client.get('neilsen')).rejects.toMatchObject({ code: 'missing' })
 	expect(await client.me()).toBeUndefined()
@@ -289,6 +303,9 @@ it('returns the Me card when one is set', async () => {
 	const pictured = await client.me({ images: true })
 	expectTypeOf(pictured?.imageData).toEqualTypeOf<Uint8Array | undefined>()
 	expect(pictured).toHaveProperty('imageData', undefined)
+	const stamped = await client.me({ timestamps: true })
+	expectTypeOf(stamped?.creationDate).toEqualTypeOf<Date | undefined>()
+	expect(stamped?.creationDate).toEqual(new Date('2009-10-15T23:12:48Z'))
 	expect(JSON.parse(print('me', '--json'))).toMatchObject(hildaur)
 	expect(print('me')).toContain('displayName  Hildaur Neilsen')
 })

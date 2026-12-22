@@ -165,6 +165,12 @@ cardio export "$FIRST_ID" "$SECOND_ID" --output selected.vcf
 
 **vCard export can lose data.** Apple chooses the version and properties. In [local tests](contacts.md#local-observations), macOS 15.6.1 produced vCard 3.0 from both 3.0 and 4.0 input and dropped photos and a custom property. Keep the original files for archival use. Cardio doesn't import vCards.
 
+## Creation and modification dates
+
+Pass `--timestamps` or `{ timestamps: true }` to `search`, `get`, or `me` to include `creationDate` and `modificationDate`. They are ISO 8601 times in UTC in JSON and `Date` objects in TypeScript. Both are read-only.
+
+The Contacts framework doesn't expose these dates, so Cardio reads them from Apple's deprecated AddressBook framework. A unified contact reports the earliest creation and the latest modification among its linked cards, and a source card reports its own. A card that AddressBook doesn't know has `null` in JSON and `undefined` in TypeScript. If AddressBook doesn't open, the read fails with `unavailable`. In local tests, dates added under a second to a search of about 1,000 contacts.
+
 ## Scripting
 
 Use `--json` for scripts. The CLI writes one JSON value to standard output and errors to standard error. For `export`, `--json` applies only to errors. Check the exit status even when you receive output.

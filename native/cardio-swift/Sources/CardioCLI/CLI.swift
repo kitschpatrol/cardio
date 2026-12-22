@@ -53,6 +53,12 @@ struct Pictures: ParsableArguments {
   @Flag(help: "Show picture sizes. With `--json`, include base64 data in `imageData`.")
   var images = false
 }
+struct Stamps: ParsableArguments {
+  @Flag(
+    help:
+      "Show when each card was created and last changed, as `creationDate` and `modificationDate`.")
+  var timestamps = false
+}
 struct Auth: Action {
   static let configuration = CommandConfiguration(
     abstract: "Ask macOS for Contacts access and show the result.",
@@ -126,6 +132,7 @@ struct Search: Action {
   var sourcesOf: String?
   @Option(help: "Return at most this many results. Must be a positive integer.") var limit: Int?
   @OptionGroup var pictures: Pictures
+  @OptionGroup var stamps: Stamps
   @OptionGroup var level: Level
   @OptionGroup var output: Output
   func execute(_ store: Store) throws -> Any {
@@ -137,7 +144,7 @@ struct Search: Action {
         texts[0], name: texts[1], email: texts[2], phone: texts[3], organization: texts[4],
         ids: identifiers.isEmpty ? nil : ids, group: group, container: container,
         sourcesOf: sourcesOf),
-      source: level.source, images: pictures.images, limit: limit)
+      source: level.source, images: pictures.images, timestamps: stamps.timestamps, limit: limit)
   }
 }
 struct Get: Action {
@@ -149,10 +156,12 @@ struct Get: Action {
       """)
   @Argument(help: "Contact identifier.") var identifier: String
   @OptionGroup var pictures: Pictures
+  @OptionGroup var stamps: Stamps
   @OptionGroup var level: Level
   @OptionGroup var output: Output
   func execute(_ store: Store) throws -> Any {
-    try Directory(store).get(identifier, source: level.source, images: pictures.images)
+    try Directory(store).get(
+      identifier, source: level.source, images: pictures.images, timestamps: stamps.timestamps)
   }
 }
 struct Me: Action {
@@ -160,9 +169,12 @@ struct Me: Action {
     abstract: "Show your own card, if one is set.",
     discussion: "With `--json`, an unset Me card is `null`.")
   @OptionGroup var pictures: Pictures
+  @OptionGroup var stamps: Stamps
   @OptionGroup var output: Output
   func execute(_ store: Store) throws -> Any {
-    if let card = try Directory(store).me(images: pictures.images) { return card }
+    if let card = try Directory(store).me(images: pictures.images, timestamps: stamps.timestamps) {
+      return card
+    }
     // JSON prints null. A person gets a line that is not data.
     if !output.json && !machine { diagnose("No Me card is set.") }
     return NSNull()

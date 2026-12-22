@@ -100,6 +100,15 @@ public final class LiveStore: Store {
       return nil
     }
   }
+  public func timestamps(of ids: [String], unified: Bool) throws -> [String: Timestamps] {
+    guard let found = CardioTimestamps(ids, unified) else {
+      throw Failure(
+        .unavailable, "AddressBook did not open, so creation and modification dates are unknown.")
+    }
+    return found.mapValues {
+      Timestamps(creation: $0["creation"], modification: $0["modification"])
+    }
+  }
   public func save(_ change: Change) throws -> String {
     let request = CNSaveRequest()
     func mutable(_ group: Group) throws -> CNMutableGroup {

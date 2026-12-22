@@ -199,8 +199,17 @@ const picture = z
 	.nullable()
 	.transform((value) => (value === null ? undefined : new Uint8Array(Buffer.from(value, 'base64'))))
 
+/**
+ * An ISO 8601 time arrives as a Date. A card AddressBook does not know has
+ * none.
+ */
+const instant = z.iso
+	.datetime()
+	.nullable()
+	.transform((value) => (value === null ? undefined : new Date(value)))
+
 /** One strict schema per request. A card always carries every ordinary property. */
-export function card(source: boolean, images = false) {
+export function card(source: boolean, images = false, timestamps = false) {
 	const shape: Record<string, z.ZodType> = {
 		identifier,
 		kind: z.literal(source ? 'source' : 'unified'),
@@ -217,6 +226,11 @@ export function card(source: boolean, images = false) {
 
 	if (images) {
 		shape.imageData = picture
+	}
+
+	if (timestamps) {
+		shape.creationDate = instant
+		shape.modificationDate = instant
 	}
 
 	return z.strictObject(shape)

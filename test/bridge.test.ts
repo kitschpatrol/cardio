@@ -40,6 +40,8 @@ else if(term==='argv'){response([{...card,givenName:process.argv.slice(2).join('
 else if(term==='partial'){response([{...card,birthday:{year:1985},dates:[{identifier:'d',value:{month:4}}]}])}
 else if(term==='stdin'){response([{...card,givenName:JSON.stringify(piped)}])}
 else if(term==='picture'){response([{...card,imageData:images?picture:undefined},{...card,imageData:images?null:undefined}])}
+else if(term==='stamps'){const stamped=process.argv.includes('--timestamps');response([{...card,...(stamped?{creationDate:'2009-10-15T23:12:48Z',modificationDate:null}:{})}])}
+else if(term==='broken stamp'){response([{...card,creationDate:'yesterday',modificationDate:null}])}
 else if(process.argv.includes('--id=-')){
  const ids=piped.split('\\n').filter(Boolean)
  response([{...card,givenName:String(ids.length),familyName:ids[0],organizationName:ids.at(-1)}])
@@ -158,6 +160,16 @@ it('decodes pictures only when they are asked for', async () => {
 	expect(await client.me()).toBeUndefined()
 	const me = await client.me({ images: true })
 	expect(me?.imageData).toEqual(new Uint8Array([1, 2, 3]))
+})
+it('decodes dates only when they are asked for', async () => {
+	const [stamped] = await client.search('stamps', { timestamps: true })
+	expect(stamped?.creationDate).toEqual(new Date('2009-10-15T23:12:48Z'))
+	expect(stamped).toHaveProperty('modificationDate', undefined)
+	const [plain] = await client.search('stamps')
+	expect(plain).not.toHaveProperty('creationDate')
+	await expect(client.search('broken stamp', { timestamps: true })).rejects.toThrow(
+		'Mismatch at: 0.creationDate.',
+	)
 })
 it('decodes large UTF-8 output and ignores diagnostic noise', async () => {
 	const result = await client.search('large')

@@ -285,6 +285,36 @@ struct DirectoryTests {
         ["postalAddresses": ["add": [["value": ["city": "Wien"], "formatted": "Wien"]]]], id: id,
         source: true))
   }
+  @Test func testTimestamps() throws {
+    let created = "2009-10-15T23:12:48Z"
+    let changed = "2024-08-29T13:53:51Z"
+    // Dates come only when asked for.
+    #expect(try directory.get("hildaur")["creationDate"] == nil)
+    let plain = try directory.get("hildaur", timestamps: true)
+    #expect(plain["creationDate"] as? String == created)
+    #expect(plain["modificationDate"] as? String == changed)
+    // A card AddressBook does not know has none.
+    let result = try directory.write(["givenName": "Linked"], container: "remote")
+    let id = try #require(result["identifier"] as? String)
+    #expect(try directory.get(id, source: true, timestamps: true)["creationDate"] is NSNull)
+    // A contact spans its linked cards: the first creation and the last change.
+    memory.stamps?[id] = Timestamps(
+      creation: Date(timeIntervalSince1970: 1_000_000_000),
+      modification: Date(timeIntervalSince1970: 1_800_000_000))
+    memory.linked = ["hildaur": ["hildaur", id]]
+    let unified = try directory.search(Query(ids: ["hildaur"]), timestamps: true)
+    #expect(unified.first?["creationDate"] as? String == "2001-09-09T01:46:40Z")
+    #expect(unified.first?["modificationDate"] as? String == "2027-01-15T08:00:00Z")
+    // A source card keeps its own.
+    let source = try directory.get("hildaur", source: true, timestamps: true)
+    #expect(source["creationDate"] as? String == created)
+    memory.me = "hildaur"
+    #expect(
+      try directory.me(timestamps: true)?["modificationDate"] as? String == "2027-01-15T08:00:00Z")
+    memory.stamps = nil
+    fails(.unavailable, try directory.search(timestamps: true))
+    #expect(try directory.search(Query(ids: ["hildaur"])).count == 1)
+  }
   @Test func testRejectedSaveIsDefinite() throws {
     for (code, expected): (Int, Failure.Code) in [
       (100, .access), (207, .unavailable), (500, .unavailable), (200, .missing), (201, .conflict),

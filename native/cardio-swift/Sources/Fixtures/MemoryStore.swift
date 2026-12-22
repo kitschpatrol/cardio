@@ -17,6 +17,12 @@ public final class MemoryStore: Store {
   public var linked = [String: [String]]()
   /// The card that stands for the user, if any.
   public var me: String?
+  /// Dates by source card. Nil stands for an AddressBook that would not open.
+  public var stamps: [String: Timestamps]? = [
+    "hildaur": Timestamps(
+      creation: Date(timeIntervalSince1970: 1_255_648_368),
+      modification: Date(timeIntervalSince1970: 1_724_939_631))
+  ]
   public init() {
     let person = CNMutableContact()
     person.givenName = "Hildaur"
@@ -78,6 +84,18 @@ public final class MemoryStore: Store {
     }
   }
   public func container(of id: String) -> String? { locations[id] }
+  public func timestamps(of ids: [String], unified: Bool) throws -> [String: Timestamps] {
+    guard let stamps else { throw Failure(.unavailable, "AddressBook stand-in is closed.") }
+    var result = [String: Timestamps]()
+    for id in ids {
+      let known = ((unified ? linked[id] : nil) ?? [id]).compactMap { stamps[$0] }
+      if known.isEmpty { continue }
+      result[id] = Timestamps(
+        creation: known.compactMap(\.creation).min(),
+        modification: known.compactMap(\.modification).max())
+    }
+    return result
+  }
   public func save(_ change: Change) throws -> String {
     if let beforeSave { throw beforeSave }
     saves += 1

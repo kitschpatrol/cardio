@@ -111,22 +111,23 @@ cardio search [<options>] [<query> ...]
 | ------------------- | ----------------------------------------------------------------------- |
 | `query`             | Text to find across fields, or `-` to read it from stdin. _(Optional.)_ |
 
-| Option           | Argument    | Description                                                                 |
-| ---------------- | ----------- | --------------------------------------------------------------------------- |
-| `--name`         | `<name>`    | Name to look up by the start of its words, or `-` for stdin.                |
-| `--email`        | `<address>` | Whole email address to look up, or `-` for stdin.                           |
-| `--phone`        | `<number>`  | Whole phone number to look up, or `-` for stdin.                            |
-| `--organization` | `<text>`    | Text in an organization name or its phonetic spelling, or `-` for stdin.    |
-| `--id`           | `<id>`      | Only this identifier. Repeat for more, or pass `-` to read them from stdin. |
-| `--group`        | `<id>`      | Only source cards in this group.                                            |
-| `--container`    | `<id>`      | Only source cards in this container.                                        |
-| `--sources-of`   | `<id>`      | Only the source cards behind this contact, one or several.                  |
-| `--limit`        | `<limit>`   | Return at most this many results. Must be a positive integer.               |
-| `--images`       |             | Show picture sizes. With `--json`, include base64 data in `imageData`.      |
-| `--source`       |             | Work with source cards instead of unified contacts.                         |
-| `--json`         |             | Print results and errors as JSON.                                           |
-| `--version`      |             | Show the version.                                                           |
-| `--help`<br>`-h` |             | Show help information.                                                      |
+| Option           | Argument    | Description                                                                                 |
+| ---------------- | ----------- | ------------------------------------------------------------------------------------------- |
+| `--name`         | `<name>`    | Name to look up by the start of its words, or `-` for stdin.                                |
+| `--email`        | `<address>` | Whole email address to look up, or `-` for stdin.                                           |
+| `--phone`        | `<number>`  | Whole phone number to look up, or `-` for stdin.                                            |
+| `--organization` | `<text>`    | Text in an organization name or its phonetic spelling, or `-` for stdin.                    |
+| `--id`           | `<id>`      | Only this identifier. Repeat for more, or pass `-` to read them from stdin.                 |
+| `--group`        | `<id>`      | Only source cards in this group.                                                            |
+| `--container`    | `<id>`      | Only source cards in this container.                                                        |
+| `--sources-of`   | `<id>`      | Only the source cards behind this contact, one or several.                                  |
+| `--limit`        | `<limit>`   | Return at most this many results. Must be a positive integer.                               |
+| `--images`       |             | Show picture sizes. With `--json`, include base64 data in `imageData`.                      |
+| `--timestamps`   |             | Show when each card was created and last changed, as `creationDate` and `modificationDate`. |
+| `--source`       |             | Work with source cards instead of unified contacts.                                         |
+| `--json`         |             | Print results and errors as JSON.                                                           |
+| `--version`      |             | Show the version.                                                                           |
+| `--help`<br>`-h` |             | Show help information.                                                                      |
 
 ### Subcommand: `cardio get`
 
@@ -137,20 +138,21 @@ Takes an exact identifier, never search text, and fails if it is missing. For se
 Usage:
 
 ```txt
-cardio get <identifier> [--images] [--source] [--json]
+cardio get <identifier> [--images] [--timestamps] [--source] [--json]
 ```
 
 | Positional Argument | Description                       |
 | ------------------- | --------------------------------- |
 | `identifier`        | Contact identifier. _(Required.)_ |
 
-| Option           | Description                                                            |
-| ---------------- | ---------------------------------------------------------------------- |
-| `--images`       | Show picture sizes. With `--json`, include base64 data in `imageData`. |
-| `--source`       | Work with source cards instead of unified contacts.                    |
-| `--json`         | Print results and errors as JSON.                                      |
-| `--version`      | Show the version.                                                      |
-| `--help`<br>`-h` | Show help information.                                                 |
+| Option           | Description                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| `--images`       | Show picture sizes. With `--json`, include base64 data in `imageData`.                      |
+| `--timestamps`   | Show when each card was created and last changed, as `creationDate` and `modificationDate`. |
+| `--source`       | Work with source cards instead of unified contacts.                                         |
+| `--json`         | Print results and errors as JSON.                                                           |
+| `--version`      | Show the version.                                                                           |
+| `--help`<br>`-h` | Show help information.                                                                      |
 
 ### Subcommand: `cardio me`
 
@@ -161,15 +163,16 @@ With `--json`, an unset Me card is `null`.
 Usage:
 
 ```txt
-cardio me [--images] [--json]
+cardio me [--images] [--timestamps] [--json]
 ```
 
-| Option           | Description                                                            |
-| ---------------- | ---------------------------------------------------------------------- |
-| `--images`       | Show picture sizes. With `--json`, include base64 data in `imageData`. |
-| `--json`         | Print results and errors as JSON.                                      |
-| `--version`      | Show the version.                                                      |
-| `--help`<br>`-h` | Show help information.                                                 |
+| Option           | Description                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| `--images`       | Show picture sizes. With `--json`, include base64 data in `imageData`.                      |
+| `--timestamps`   | Show when each card was created and last changed, as `creationDate` and `modificationDate`. |
+| `--json`         | Print results and errors as JSON.                                                           |
+| `--version`      | Show the version.                                                                           |
+| `--help`<br>`-h` | Show help information.                                                                      |
 
 ### Subcommand: `cardio create`
 

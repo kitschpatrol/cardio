@@ -184,26 +184,28 @@ public struct Directory {
   }
   /// One card by its exact identifier. A missing identifier fails.
   public func get(
-    _ id: String, fields names: [String] = detail, source: Bool = false, images: Bool = false
+    _ id: String, fields names: [String] = detail, source: Bool = false, images: Bool = false,
+    timestamps: Bool = false
   ) throws -> Object {
     try check()
     let projection = try Projection(names)
     return try render(
       ordered([id], source: source, keys: keys(projection, images: images)), projection,
-      source: source, images: images)[0]
+      source: source, images: images, timestamps: timestamps)[0]
   }
   /// The Me card, or nil if none is set.
-  public func me(images: Bool = false) throws -> Object? {
+  public func me(images: Bool = false, timestamps: Bool = false) throws -> Object? {
     try check()
     let projection = try Projection(detail)
     return try render(
       store.fetch(.me, source: false, keys: keys(projection, images: images)), projection,
-      source: false, images: images
+      source: false, images: images, timestamps: timestamps
     ).first
   }
   /// Cards that meet every condition, whole and sorted by identifier.
   public func search(
-    _ query: Query = Query(), source: Bool = false, images: Bool = false, limit: Int? = nil
+    _ query: Query = Query(), source: Bool = false, images: Bool = false,
+    timestamps: Bool = false, limit: Int? = nil
   ) throws -> [Object] {
     try check()
     guard (limit ?? 1) > 0 else { throw Failure(.invalidInput, "Supply a limit above zero.") }
@@ -272,16 +274,19 @@ public struct Directory {
       if ids.isEmpty { return [] }
       cards = try ordered(Array(ids), source: source, keys: wanted)
     }
-    return try render(cards, projection, source: source, container: container, images: images)
+    return try render(
+      cards, projection, source: source, container: container, images: images,
+      timestamps: timestamps)
   }
   func keys(_ projection: Projection, images: Bool) -> [CNKeyDescriptor] {
     projection.keys + (images ? [CNContactImageDataKey as CNKeyDescriptor] : [])
   }
   func render(
     _ cards: [Card], _ projection: Projection, source: Bool, container: String? = nil,
-    images: Bool = false
+    images: Bool = false, timestamps: Bool = false
   ) throws -> [Object] {
     let mapping = try source && container == nil ? locations(of: cards.map(\.id)) : [:]
+    let stamps = try timestamps ? store.timestamps(of: cards.map(\.id), unified: !source) : [:]
     return try cards.map { card in
       var row = try projection.render(card)
       row["kind"] = source ? "source" : "unified"
@@ -296,6 +301,11 @@ public struct Directory {
           throw Failure(.unavailable, "Picture unavailable.", paths: ["imageData"])
         }
         row["imageData"] = card.contact.imageData?.base64EncodedString() ?? NSNull()
+      }
+      if timestamps {
+        let stamp = stamps[card.id]
+        row["creationDate"] = stamp?.creation?.formatted(.iso8601) ?? NSNull()
+        row["modificationDate"] = stamp?.modification?.formatted(.iso8601) ?? NSNull()
       }
       return row
     }
