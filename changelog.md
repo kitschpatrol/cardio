@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschpatrol/chagent).
 
+## [0.2.0] - 2026-12-22
+
+### Added
+
+- Added a read-only `formatted` string alongside `value` on each postal address in JSON and TypeScript results. Apple formats the mailing address using `isoCountryCode` or the system region when the country code is absent.
+- Exported `Card<O>` for typing cards returned by `get` and `search` according to the supplied options, including source cards and pictures.
+- Exported `DateComponents`, `PostalAddress`, `SocialProfile`, and `InstantMessageAddress` for the values inside a contact.
+
+### Changed
+
+- **Breaking:** Renamed the library's `contacts` export to `cardio`. Update named imports to `import { cardio } from '@kitschpatrol/cardio'`.
+- Updated the published TypeScript declarations to use named return types for client methods, including `Access`, `Container[]`, `Group[]`, and `Card<O>`.
+
+### Fixed
+
+- Fixed TypeScript response validation accepting empty strings in top-level contact text fields. Missing values remain `null` in JSON and `undefined` in TypeScript.
+
+### Documentation
+
+- Updated the README, API reference, migration examples, and development guide to use `cardio`. Documented the new result types, formatted postal addresses, and missing text values.
+- Expanded the `node-mac-contacts` migration guide to compare identifiers, sorting, missing text, postal addresses, birthdays, pictures, and limited-access results. Added guidance on checking saved identifiers and permissions before deleting records.
+
+### Maintenance
+
+- Added Swift and TypeScript tests for country-specific address formatting, rejection of writes to `formatted`, empty-string responses, and the exported result types. Updated the live checks to use `cardio`.
+
 ## [0.1.0] - 2026-12-22
 
 ### Added
@@ -41,3 +67,4 @@ Entries are drafted with LLM assistance via [Chagent](https://github.com/kitschp
 - Set up TypeScript and Swift builds, linting, macOS CI, documentation checks, scheduled dependency updates, and release tooling for signing, notarization, npm, Homebrew, and GitHub releases.
 
 [0.1.0]: https://github.com/kitschpatrol/cardio/releases/tag/v0.1.0
+[0.2.0]: https://github.com/kitschpatrol/cardio/compare/v0.1.0...v0.2.0
