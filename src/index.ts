@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { Controls } from './bridge'
-import type { Contact, CreateInput, Group, Patch, SavedContact } from './model'
+import type { Access, Contact, Container, CreateInput, Group, Patch, SavedContact } from './model'
 import { binaryPath, CardioError, run } from './bridge'
 import { access, account, card, changed, decode, dry, group, receipt } from './model'
 export { CardioError } from './bridge'
@@ -339,18 +339,21 @@ export function createClient(executable: string) {
 	}
 
 	const groups = Object.assign(
-		async (options: Controls = {}) => report(group.array(), ['groups'], options),
+		async (options: Controls = {}): Promise<Group[]> => report(group.array(), ['groups'], options),
 		{
 			/** Add a source card to a group in its container, if absent. */
 			async add<const O extends Only<Targeted, O> = None>(
 				groupId: string,
 				id: string,
 				options?: O,
-			) {
+			): Promise<Outcome<O, Changed>> {
 				return (await membership('add', groupId, id, options ?? {})) as Outcome<O, Changed>
 			},
 			/** Create a group in the default or given container. */
-			async create<const O extends Only<Destination, O> = None>(name: string, options?: O) {
+			async create<const O extends Only<Destination, O> = None>(
+				name: string,
+				options?: O,
+			): Promise<Outcome<O, Group>> {
 				const chosen: Destination = options ?? {}
 				only(chosen, taken.create)
 				return (await write(
@@ -362,7 +365,10 @@ export function createClient(executable: string) {
 				)) as Outcome<O, Group>
 			},
 			/** Delete a group at once and keep its cards. */
-			async delete<const O extends Only<Writing, O> = None>(id: string, options?: O) {
+			async delete<const O extends Only<Writing, O> = None>(
+				id: string,
+				options?: O,
+			): Promise<Outcome<O, Changed>> {
 				const chosen: Writing = options ?? {}
 				only(chosen, taken.writing)
 				return (await write(settle(changed), ['groups', 'delete'], [id], chosen)) as Outcome<
@@ -375,11 +381,15 @@ export function createClient(executable: string) {
 				groupId: string,
 				id: string,
 				options?: O,
-			) {
+			): Promise<Outcome<O, Changed>> {
 				return (await membership('remove', groupId, id, options ?? {})) as Outcome<O, Changed>
 			},
 			/** Rename a group. */
-			async rename<const O extends Only<Writing, O> = None>(id: string, name: string, options?: O) {
+			async rename<const O extends Only<Writing, O> = None>(
+				id: string,
+				name: string,
+				options?: O,
+			): Promise<Outcome<O, Group>> {
 				const chosen: Writing = options ?? {}
 				only(chosen, taken.writing)
 				return (await write(settle(group), ['groups', 'rename'], [id, '-'], chosen, {
@@ -394,15 +404,18 @@ export function createClient(executable: string) {
 		 * Ask macOS for Contacts access and report the result. macOS prompts only
 		 * while access is undetermined.
 		 */
-		async auth(options: Controls = {}) {
+		async auth(options: Controls = {}): Promise<Access> {
 			return report(access, ['auth'], options)
 		},
 		/** List the containers that hold source cards. */
-		async containers(options: Controls = {}) {
+		async containers(options: Controls = {}): Promise<Container[]> {
 			return report(account.array(), ['containers'], options)
 		},
 		/** Create a card and return the saved source card. */
-		async create<const O extends Only<Destination, O> = None>(body: CreateInput, options?: O) {
+		async create<const O extends Only<Destination, O> = None>(
+			body: CreateInput,
+			options?: O,
+		): Promise<Outcome<O, SavedContact>> {
 			const chosen: Destination = options ?? {}
 			only(chosen, taken.create)
 			return (await write(receipt, ['create', ...destination(chosen)], [], chosen, {
@@ -410,7 +423,10 @@ export function createClient(executable: string) {
 			})) as Outcome<O, SavedContact>
 		},
 		/** Delete one card at once. Pass `dryRun` to rehearse. */
-		async delete<const O extends Only<Targeted, O> = None>(id: string, options?: O) {
+		async delete<const O extends Only<Targeted, O> = None>(
+			id: string,
+			options?: O,
+		): Promise<Outcome<O, Changed>> {
 			const chosen: Targeted = options ?? {}
 			only(chosen, taken.targeted)
 			return (await write(settle(changed), ['delete', ...scope(chosen)], [id], chosen)) as Outcome<
@@ -436,7 +452,7 @@ export function createClient(executable: string) {
 		 * Fetch one whole card by its exact identifier. A missing identifier
 		 * rejects.
 		 */
-		async get<const O extends Only<Reading, O> = None>(id: string, options?: O) {
+		async get<const O extends Only<Reading, O> = None>(id: string, options?: O): Promise<Card<O>> {
 			const chosen: Reading = options ?? {}
 			only(chosen, taken.reading)
 			const schema = card(chosen.source === true, chosen.images === true)
@@ -448,7 +464,9 @@ export function createClient(executable: string) {
 		/** List groups across containers. Its methods change them. */
 		groups,
 		/** Read the unified Me card. Returns undefined if none is set. */
-		async me<const O extends Only<Mine, O> = None>(options?: O) {
+		async me<const O extends Only<Mine, O> = None>(
+			options?: O,
+		): Promise<(Contact & Kind<false> & Picture<O>) | undefined> {
 			const chosen: Mine = options ?? {}
 			only(chosen, taken.me)
 			const schema = card(false, chosen.images === true)
@@ -467,7 +485,11 @@ export function createClient(executable: string) {
 		 * Change only the given properties of one card and return the saved source
 		 * card.
 		 */
-		async update<const O extends Only<Targeted, O> = None>(id: string, patch: Patch, options?: O) {
+		async update<const O extends Only<Targeted, O> = None>(
+			id: string,
+			patch: Patch,
+			options?: O,
+		): Promise<Outcome<O, SavedContact>> {
 			const chosen: Targeted = options ?? {}
 			only(chosen, taken.targeted)
 			return (await write(receipt, ['update', ...scope(chosen)], [id], chosen, {
@@ -478,4 +500,4 @@ export function createClient(executable: string) {
 }
 
 /** Lazy client using the adjacent packaged executable. */
-export const cardio = createClient(binaryPath())
+export const cardio: ReturnType<typeof createClient> = createClient(binaryPath())
