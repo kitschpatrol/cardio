@@ -73,9 +73,12 @@ var fields: [String: Field] {
     "dates": collection(
       CNContactDatesKey, \.dates, \.dates, encode: { components($0 as DateComponents) },
       decode: { try date($0) as NSDateComponents }),
+    // Apple lays out the formatted text for the address's country, or for the
+    // system region when the address has no country code.
     "postalAddresses": collection(
       CNContactPostalAddressesKey, \.postalAddresses, \.postalAddresses, encode: address,
-      decode: postal),
+      decode: postal,
+      format: { CNPostalAddressFormatter.string(from: $0, style: .mailingAddress) }),
     "instantMessageAddresses": collection(
       CNContactInstantMessageAddressesKey, \.instantMessageAddresses, \.instantMessageAddresses,
       encode: { ["username": $0.username, "service": $0.service] }, decode: instant),

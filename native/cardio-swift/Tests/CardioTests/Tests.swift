@@ -254,6 +254,37 @@ struct DirectoryTests {
         "username": "Hildaur", "service": "Custom", "userIdentifier": "u1", "urlString": "",
       ])
   }
+  @Test func testFormattedAddresses() throws {
+    let result = try directory.write([
+      "postalAddresses": [
+        [
+          "value": [
+            "street": "2 Main\nApt 4B", "city": "New York", "state": "NY", "postalCode": "10002",
+            "country": "United States", "isoCountryCode": "us",
+          ]
+        ],
+        [
+          "value": [
+            "street": "Ring 1", "city": "Wien", "postalCode": "1090",
+            "isoCountryCode": "at",
+          ]
+        ],
+      ]
+    ])
+    // Each country keeps its own layout.
+    let entries = try #require(result["postalAddresses"] as? [Object])
+    #expect(
+      entries.map { $0["formatted"] as? String } == [
+        "2 Main\nApt 4B\nNew York NY 10002\nUnited States", "Ring 1\n1090 Wien",
+      ])
+    // The formatted text is read-only.
+    let id = try #require(result["identifier"] as? String)
+    fails(
+      .unsupportedField,
+      try directory.write(
+        ["postalAddresses": ["add": [["value": ["city": "Wien"], "formatted": "Wien"]]]], id: id,
+        source: true))
+  }
   @Test func testRejectedSaveIsDefinite() throws {
     for (code, expected): (Int, Failure.Code) in [
       (100, .access), (207, .unavailable), (500, .unavailable), (200, .missing), (201, .conflict),

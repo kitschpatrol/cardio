@@ -26,10 +26,12 @@ func label(_ input: Any?) throws -> String? {
   return try string(object(input, allowed: ["custom"])["custom"])
 }
 
+/// A `format` adds read-only display text beside each value. Writes never take it.
 func collection<T>(
   _ key: String, _ read: KeyPath<CNContact, [CNLabeledValue<T>]>,
   _ write: ReferenceWritableKeyPath<CNMutableContact, [CNLabeledValue<T>]>,
-  encode: @escaping (T) -> Any, decode: @escaping (Any?) throws -> T
+  encode: @escaping (T) -> Any, decode: @escaping (Any?) throws -> T,
+  format: ((T) -> String)? = nil
 ) -> Field {
   typealias Entry = CNLabeledValue<T>
   return Field(
@@ -37,6 +39,7 @@ func collection<T>(
     read: { contact in
       contact[keyPath: read].map { entry -> Object in
         var result: Object = ["identifier": entry.identifier, "value": encode(entry.value)]
+        if let format { result["formatted"] = format(entry.value) }
         if let label = entry.label {
           result["label"] = label
           result["localizedLabel"] = Entry.localizedString(forLabel: label)

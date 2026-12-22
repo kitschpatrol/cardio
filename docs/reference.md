@@ -76,6 +76,8 @@ Use nonempty strings for text fields. Dates require a valid month and day and ac
 
 `displayName`, `imageDataAvailable`, `nonGregorianBirthday`, `kind`, and identifiers are read-only. A non-Gregorian birthday can include the calendar, era, and leap month. The bundled binary omits `note` on reads and rejects writes to it with `unavailable`.
 
+Each postal address you read also has a read-only `formatted` string next to its `value`. Apple lays it out as a mailing address for the address's `isoCountryCode`, or for the system region if the address has none, with `\n` between lines. Leave `formatted` out of writes.
+
 ## Creating a card
 
 Use `--set` once per text field or supply a nonempty JSON object on standard input. For both `create` and `update`, any `--set` option makes the CLI ignore standard input. Use arrays for labeled values on creation.

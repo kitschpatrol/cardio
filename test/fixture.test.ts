@@ -283,6 +283,24 @@ it('returns the Me card when one is set', async () => {
 	expect(print('me')).toContain('displayName  Hildaur Neilsen')
 })
 
+it('formats each postal address for its country', async () => {
+	const created = await client.create({
+		postalAddresses: [
+			{
+				value: {
+					city: 'Wien',
+					isoCountryCode: 'at',
+					postalCode: '1090',
+					street: 'Ring 1',
+				},
+			},
+		],
+	})
+	expectTypeOf(created.postalAddresses).items.toHaveProperty('formatted').toEqualTypeOf<string>()
+	expect(created.postalAddresses).toMatchObject([
+		{ formatted: 'Ring 1\n1090 Wien', value: { city: 'Wien', postalCode: '1090' } },
+	])
+})
 it('persists only synthetic state through create, targeted edit, groups, export and delete', async () => {
 	const file = persist()
 	const value = 'hildaur@example.org'

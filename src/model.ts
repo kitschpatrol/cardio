@@ -27,10 +27,17 @@ const social = z.strictObject({
 	username: text,
 })
 
+function entry<T extends z.ZodType>(value: T) {
+	return z.strictObject({
+		identifier,
+		label: text.optional(),
+		localizedLabel: text.optional(),
+		value,
+	})
+}
+
 function entries<T extends z.ZodType>(value: T) {
-	return z.array(
-		z.strictObject({ identifier, label: text.optional(), localizedLabel: text.optional(), value }),
-	)
+	return z.array(entry(value))
 }
 
 const properties = {
@@ -65,7 +72,8 @@ const properties = {
 	phoneticGivenName: scalar,
 	phoneticMiddleName: scalar,
 	phoneticOrganizationName: scalar,
-	postalAddresses: entries(postal),
+	// Apple's mailing layout of the value, read-only, so it sits beside the value rather than in it.
+	postalAddresses: z.array(entry(postal).extend({ formatted: text })),
 	previousFamilyName: scalar,
 	socialProfiles: entries(social),
 	urlAddresses: entries(text),
